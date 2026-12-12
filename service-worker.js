@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'calculator-pwa-v1.0.9';
+const CACHE_NAME = 'calculator-pwa-v1.0.10';
 const APP_SHELL = [
   './',
   './index.html',
