@@ -60,6 +60,7 @@ class MainActivity : ComponentActivity() {
 
 private data class Entry(val id: String, val expression: String, val result: String, val time: Long)
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CalculatorApp() {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -153,12 +154,12 @@ private fun CalculatorApp() {
                 }
                 Spacer(Modifier.weight(1f))
                 Column(Modifier.fillMaxWidth().padding(bottom = if (compact) 8.dp else 13.dp), horizontalAlignment = Alignment.End) {
-                    Text(expression, color = Color.White.copy(alpha = .94f), fontSize = 31.sp, fontFamily = FontFamily.Rounded,
+                    Text(expression, color = Color.White.copy(alpha = .94f), fontSize = 31.sp, fontFamily = FontFamily.SansSerif,
                         maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth().heightIn(min = 62.dp))
                     Spacer(Modifier.height(10.dp))
                     Box(Modifier.fillMaxWidth().height(.5.dp).background(Color.White.copy(alpha = .30f)))
                     Spacer(Modifier.height(10.dp))
-                    Text(display(), color = Orange, fontSize = 46.sp, fontWeight = FontWeight.Medium, fontFamily = FontFamily.Rounded,
+                    Text(display(), color = Orange, fontSize = 46.sp, fontWeight = FontWeight.Medium, fontFamily = FontFamily.SansSerif,
                         maxLines = 1, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
                 }
                 val keys = listOf(
@@ -187,7 +188,7 @@ private fun CalculatorApp() {
                                         }
                                     }, contentAlignment = Alignment.Center) {
                                     if (key == "⌫") Icon(Icons.Default.Backspace, contentDescription = "Удалить", tint = Color.White, modifier = Modifier.size(29.dp))
-                                    else Text(key, color = Color.White.copy(alpha = .97f), fontSize = if (key == "AC") 24.sp else 35.sp, fontFamily = FontFamily.Rounded)
+                                    else Text(key, color = Color.White.copy(alpha = .97f), fontSize = if (key == "AC") 24.sp else 35.sp, fontFamily = FontFamily.SansSerif)
                                 }
                             }
                         }
