@@ -29,9 +29,19 @@
       return [];
     }
   }
-  function saveHistory() {
-    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(entries)); }
-    catch (error) { console.error(error); showToast('Не удалось сохранить историю. Возможно, память устройства заполнена.'); }
+  function saveHistory(announce = false) {
+    try {
+      const serialized = JSON.stringify(entries);
+      localStorage.setItem(HISTORY_KEY, serialized);
+      const check = localStorage.getItem(HISTORY_KEY);
+      if (check !== serialized) throw new Error('Запись в память браузера не подтвердилась.');
+      if (announce) showToast('Расчёт сохранён в историю');
+      return true;
+    } catch (error) {
+      console.error('Ошибка сохранения истории:', error);
+      showToast('Не удалось сохранить историю: ' + (error && error.message ? error.message : 'ошибка памяти браузера'));
+      return false;
+    }
   }
   function formatNumber(value) {
     if (!Number.isFinite(value)) throw new Error('Слишком большое или неопределённое значение.');
@@ -231,7 +241,7 @@
         result: formattedResult,
         date: new Date().toISOString()
       });
-      saveHistory();
+      saveHistory(true);
       if (!historySheet.hidden) renderHistory();
     } catch (error) {
       showToast(error && error.message ? error.message : 'Не удалось выполнить расчёт.');
