@@ -120,6 +120,7 @@ button { font: inherit; border: 0; cursor: pointer; }
 .entry-delete { width: 32px; height: 36px; flex: 0 0 32px; display: grid; place-items: center; background: transparent; color: #777; border-radius: 8px; }
 .entry-delete svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .entry-delete:active { color: #ff6b61; background: #292020; }
+.empty-history[hidden] { display: none; }
 .empty-history { min-height: 260px; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 11px; text-align: center; padding: 24px; }
 .empty-clock { color: var(--accent); font-size: 48px; line-height: 1; font-weight: 300; }
 .empty-history strong { color: #fff; font-size: 19px; }
