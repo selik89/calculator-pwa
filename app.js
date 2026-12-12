@@ -201,19 +201,41 @@
   function clearCalculator() {
     expression = '0'; resultText = '0'; lastResultValue = null; isShowingFinalResult = false; updateDisplay();
   }
+  function createHistoryId() {
+    try {
+      const cryptoAPI = window.crypto;
+      if (cryptoAPI && typeof cryptoAPI.randomUUID === 'function') {
+        return cryptoAPI.randomUUID();
+      }
+    } catch (_) {
+      // В старых WebKit используем запасной идентификатор.
+    }
+    return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  }
+
   function calculate() {
     try {
-      const value = evaluate(expression);
-      resultText = formatNumber(value);
+      const sourceExpression = expression;
+      const value = evaluate(sourceExpression);
+      const formattedResult = formatNumber(value);
+
+      // Сначала показываем результат. Сохранение истории не должно мешать вычислению.
+      resultText = formattedResult;
       lastResultValue = value;
       isShowingFinalResult = true;
+      updateDisplay();
+
       entries.unshift({
-        id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-        expression, result: resultText, date: new Date().toISOString()
+        id: createHistoryId(),
+        expression: sourceExpression,
+        result: formattedResult,
+        date: new Date().toISOString()
       });
-      saveHistory(); updateDisplay();
+      saveHistory();
       if (!historySheet.hidden) renderHistory();
-    } catch (error) { showToast(error.message || 'Не удалось выполнить расчёт.'); }
+    } catch (error) {
+      showToast(error && error.message ? error.message : 'Не удалось выполнить расчёт.');
+    }
   }
   function handleKey(key) {
     switch (key) {
@@ -296,7 +318,23 @@
     toastTimeout = setTimeout(() => toastNode.classList.remove('visible'), 2600);
   }
 
-  document.querySelectorAll('[data-key]').forEach(button => button.addEventListener('click', () => handleKey(button.dataset.key)));
+  // Кнопка равенства имеет свой обработчик, чтобы на iOS запускать расчёт напрямую.
+  document.querySelectorAll('[data-key]').forEach(button => {
+    if (button.dataset.key === '=') return;
+    button.type = 'button';
+    button.addEventListener('click', event => {
+      event.preventDefault();
+      handleKey(button.dataset.key);
+    });
+  });
+  const equalsButton = document.querySelector('.key.equals[data-key="="]');
+  if (equalsButton) {
+    equalsButton.type = 'button';
+    equalsButton.addEventListener('click', event => {
+      event.preventDefault();
+      calculate();
+    });
+  }
   $('historyOpen').addEventListener('click', openHistory);
   $('historyClose').addEventListener('click', closeHistory);
   historyBackdrop.addEventListener('click', closeHistory);
